@@ -1,0 +1,15 @@
+{
+  "name": "yan-cn-lang",
+  "version": "0.1.0",
+  "description": "言 · 中文编程语言原型，带离线编辑器、解释器与实验性 Rattle 源码生成器",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "main": "src/yan.js",
+  "bin": { "yan": "./yan.js" },
+  "scripts": {
+    "test": "node tools/bundle.js --check && node --test",
+    "build": "node tools/bundle.js",
+    "start": "node yan.js examples/你好.yan"
+  }
+}

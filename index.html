@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>言 · 中文编程实验室</title>
+<style>:root{
+ color-scheme:light; --base:#fff; --paper:#f6f6f5; --pane:#fbfbfa; --ink:#252522; --faint:#727570;
+ --rule:#e7e7e3; --hover:#efefec; --red:#d63a2e; --active:#faeae6; --mark:#c62c21; --faintnum:#abadab;
+ --comment:#868b86; --keyword:#be3c38; --number:#9754ae; --string:#157a5f; --call:#285cac; --ok:#167454;
+ --code:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono","PingFang SC","Microsoft YaHei",monospace;
+ --lh:30px; --font:16px; --pad:24px;
+}
+:root.dark{
+ color-scheme:dark; --base:#1c1d20; --paper:#151619; --pane:#191a1d; --ink:#e7e7e6; --faint:#a4a4a7;
+ --rule:#303135; --hover:#292a2d; --red:#df4437; --active:#402623; --mark:#ff9283; --faintnum:#6e7276;
+ --comment:#8a909a; --keyword:#ff9185; --number:#d09bfc; --string:#7ad7b0; --call:#90beff; --ok:#74cea9;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font:14px/1.55 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--base);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;height:34px;white-space:nowrap;border-radius:7px;font-weight:500;transition:background .12s}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{background:var(--hover)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--call);outline-offset:1px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon{width:32px;padding:0;color:var(--faint);flex:none}
+.grow{flex:1}
+header,.bar,.tabs,footer,.group,.row,.dialogbar{display:flex;align-items:center;flex:none}
+header{height:65px;border-bottom:1px solid var(--rule);padding:0 24px;gap:10px}
+.logo{font:700 24px/35px "Noto Serif CJK SC","Songti SC","SimSun",serif;text-align:center;background:var(--red);width:36px;height:36px;border-radius:10px;color:white;transform:rotate(-3deg);box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px #ffffff52}
+header strong{letter-spacing:-1px;font:bold 25px/1 Georgia,serif}
+.version{font:12px var(--code);color:var(--faint);align-self:center;background:var(--paper);padding:4px 7px;border-radius:5px}
+.brand{margin-left:6px;border-left:1px solid var(--rule);padding-left:17px;letter-spacing:1px;color:var(--faint);font-size:13px}
+#guide{font-size:13px}
+main{display:flex;flex:1;min-height:0;position:relative}
+aside{width:clamp(185px,16.3vw,250px);background:var(--paper);padding:0 12px;border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.group{height:63px;padding-left:12px}
+.group b{letter-spacing:1px;font-size:13px}
+#files{overflow:auto;margin:0 -2px;padding:2px}
+#files button{height:40px;margin:2px 0;justify-content:flex-start;width:100%;gap:10px;font-weight:400;font-size:14px}
+#files button span,#name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#files button svg{color:var(--faint);width:16px}
+#files button[aria-current=true]{background:var(--active);font-weight:600;color:var(--mark)}
+#files button[aria-current=true] svg{color:inherit}
+#files em{width:6px;height:6px;border-radius:50%;background:var(--mark);margin-left:auto;flex:none}
+.local{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:12px;padding:16px 10px}
+.local i,#state:before{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);content:''}
+.workspace{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{padding:0 22px 0 24px;height:63px;gap:5px;border-bottom:1px solid var(--rule)}
+.file-icon{color:var(--mark)}
+#name{display:block;padding:0 6px;font-weight:600;max-width:35%}
+#reset{margin-left:5px}
+.check{margin-right:6px;background:var(--base);border:1px solid var(--rule);height:36px}
+.run{background:var(--red);color:white;height:36px;padding:0 15px}
+button.run:not(:disabled):hover{background:#be3126}
+.run svg{width:14px}
+kbd{font:12px/1 var(--code);opacity:.8;border-left:1px solid #ffffff66;padding-left:10px;margin-left:4px}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,34%);flex:1;min-height:0}
+.source{position:relative;min-height:0;display:flex;overflow:hidden}
+.inputarea{position:relative;flex:1;min-width:0;overflow:hidden}
+#editor,#paint,#nums{
+ font:var(--font)/var(--lh) var(--code);letter-spacing:0;word-spacing:0;tab-size:4;
+ font-variant-ligatures:none;white-space:pre;text-size-adjust:100%;-webkit-text-size-adjust:100%;
+ margin:0;border:0;outline:none;padding:var(--pad) 16px 64px 0;background:transparent;
+}
+#editor,#paint{position:absolute;inset:0;width:100%;height:100%;overflow:auto;resize:none}
+#paint{pointer-events:none;overflow:hidden}
+#editor{display:block;color:transparent;caret-color:var(--ink);-webkit-text-fill-color:transparent}
+#editor::selection{background:#7ba5e95e}
+#nums{width:64px;overflow:hidden;text-align:right;user-select:none;color:var(--faintnum);font-size:13px;padding-right:22px}
+#nums div{height:var(--lh)}
+#nums .current{color:var(--ink)}
+#nums .bad{color:var(--mark);font-weight:700;background:var(--active)}
+.cm{color:var(--comment)}.kw{color:var(--keyword)}.num{color:var(--number)}.lit{color:var(--string)}.fn{color:var(--call)}
+.output{min-height:0;min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--rule);background:var(--pane)}
+.tabs{height:50px;border-bottom:1px solid var(--rule);padding:0 14px 0 21px;gap:5px}
+.tabs button[aria-pressed]{height:100%;position:relative;font-size:13px;color:var(--faint);border-radius:0;padding:0 4px;margin-right:10px;background:transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.tabs button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--red)}
+#state{font-size:12px;color:var(--ok);display:flex;gap:8px;align-items:center;padding:20px 24px 0}
+#state.dim{color:var(--faint)}
+#state.error{color:var(--mark)}
+#state:before{background:currentColor;flex:none}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;min-height:0;margin:0;padding:17px 24px;font:15px/1.95 var(--code);tab-size:4}
+#out.rt{white-space:pre;font-size:13px;line-height:1.75}
+#locate{color:var(--mark);margin:0 20px;align-self:flex-start;background:var(--active);flex:none}
+footer{border-top:1px solid var(--rule);height:36px;font-size:12px;color:var(--faint);padding:0 22px;gap:20px}
+#dirty{color:var(--mark)}
+dialog{color:inherit;border:1px solid var(--rule);background:var(--base);border-radius:16px;padding:0;width:min(90vw,580px);max-height:85dvh;box-shadow:0 25px 80px #0002}
+dialog::backdrop{background:#11151c52}
+.dialogbar{position:sticky;top:0;background:var(--base);padding:18px 24px;border-bottom:1px solid var(--rule);justify-content:space-between}
+h2{margin:0;font-size:18px}
+article{padding:0 24px 18px;line-height:1.8}
+article h3{margin:22px 0 10px;font-size:15px}
+article pre{background:var(--paper);font:14px/1.7 var(--code);padding:14px;border-radius:9px;overflow:auto}
+article p{color:var(--faint)}
+#naming{width:min(90vw,380px);padding:24px}
+#naming label{display:block;margin-top:16px}
+#filename{display:block;margin-top:6px;padding:10px;width:100%;border:1px solid var(--rule);border-radius:6px;background:var(--pane)}
+.row{justify-content:flex-end;gap:8px}
+#formError{color:var(--mark);font-size:13px}
+#toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--base);font-size:13px;border-radius:9px;padding:10px 18px;box-shadow:0 4px 20px #0002}
+body.folded aside{display:none}
+@media(max-width:1050px){
+ :root{--font:15px;--lh:28px;--pad:19px}
+ .panels{grid-template-columns:minmax(0,1fr) minmax(275px,32%)}
+ aside{position:absolute;left:0;top:0;bottom:0;z-index:4;width:222px;box-shadow:10px 0 25px #0001}
+ #nums{width:48px;padding-right:15px}
+}
+@media(max-width:740px){
+ :root{--font:14px;--lh:25px;--pad:15px}
+ header{height:54px;padding:0 12px;gap:7px}
+ .brand,kbd,.file-icon,.check svg{display:none}
+ .bar{height:52px;padding:0 10px;gap:2px}
+ .check,.run{padding:0 10px;height:32px}
+ .panels{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.65fr) minmax(0,1fr)}
+ .output{border-left:0;border-top:1px solid var(--rule)}
+ .tabs{height:40px;padding:0 10px 0 14px}
+ #guide{padding:0 5px}
+ #nums{width:36px;padding-right:10px}
+ #out{padding:8px 16px;font-size:14px;line-height:1.65}
+ #state{padding:10px 16px 0}
+ #locate{margin:0 14px 6px;height:27px}
+ footer{height:28px;padding:0 12px;gap:9px;font-size:11px}
+ #reset{margin:0}
+ body{min-height:460px}
+}
+@media(max-width:350px){.version,footer span:last-child{display:none}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8m-8 4h5"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l3-9h16l-3 9a1 1 0 0 1-1 1H4Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V4a1 1 0 0 1 1-1h12v1"/></symbol>
+ <symbol id="i-go" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="i-term" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+ <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<header>
+ <button class="icon" id="menu" title="切换文件栏" aria-label="切换文件栏"><svg><use href="#i-menu"/></svg></button>
+ <span class="logo">言</span><strong>Yan</strong><span class="version">v0.1.0</span>
+ <span class="brand">中文编程实验室</span>
+ <span class="grow"></span>
+ <button id="guide"><svg><use href="#i-book"/></svg>语法手册</button>
+ <button class="icon" id="theme" title="切换深浅主题" aria-label="切换深浅主题"><svg><use href="#i-theme"/></svg></button>
+</header>
+<main>
+ <aside>
+  <div class="group"><b>文件</b><span class="grow"></span>
+   <button class="icon" id="new" aria-label="新建文件" title="新建文件"><svg><use href="#i-new"/></svg></button>
+   <button class="icon" id="open" aria-label="打开本地文件" title="打开本地文件"><svg><use href="#i-open"/></svg></button></div>
+  <input type="file" accept=".yan,.txt" id="picker" hidden>
+  <div id="files"></div>
+  <div class="grow"></div>
+  <div class="local"><i></i>本地运行 · 无需联网</div>
+ </aside>
+ <section class="workspace">
+  <div class="bar">
+   <svg class="file-icon"><use href="#i-file"/></svg>
+   <button id="name" title="重命名文件"></button>
+   <button class="icon" id="reset" title="恢复初始内容" aria-label="恢复初始内容"><svg><use href="#i-reset"/></svg></button>
+   <button class="icon" id="save" title="保存 .yan 文件  Ctrl+S" aria-label="保存 .yan 文件"><svg><use href="#i-save"/></svg></button>
+   <span class="grow"></span>
+   <button class="check" id="check"><svg><use href="#i-check"/></svg>检查</button>
+   <button class="run" id="run" title="运行  Ctrl+Enter"><svg><use href="#i-go"/></svg>运行<kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div class="panels">
+   <div class="source">
+    <div id="nums" aria-hidden="true"></div>
+    <div class="inputarea">
+     <pre id="paint" aria-hidden="true"></pre>
+     <textarea id="editor" aria-label="言源代码" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off"></textarea>
+    </div>
+   </div>
+   <div class="output">
+    <div class="tabs">
+     <button id="resultTab" aria-pressed="true"><svg><use href="#i-term"/></svg>运行结果</button>
+     <button id="rtTab" aria-pressed="false">Rattle</button><span class="grow"></span>
+     <button class="icon" id="copy" title="复制内容" aria-label="复制内容"><svg><use href="#i-copy"/></svg></button>
+     <button class="icon" id="export" title="下载 .rt 文件" aria-label="下载 .rt 文件" hidden><svg><use href="#i-save"/></svg></button>
+    </div>
+    <div id="state" role="status"></div>
+    <pre id="out" tabindex="0"></pre>
+    <button id="locate" hidden>定位到出错行</button>
+   </div>
+  </div>
+  <footer><span id="pos"></span><span id="dirty"></span><span class="grow"></span><span>UTF-8</span><span>言 / Yan</span></footer>
+ </section>
+</main>
+<dialog id="manual">
+ <div class="dialogbar"><h2>语法手册</h2><button class="icon" id="close" aria-label="关闭手册"><svg><use href="#i-close"/></svg></button></div>
+ <article>
+  <h3>从一行代码开始</h3>
+  <pre>输出（“你好，世界！”）</pre>
+  <p>使用换行或分号分隔语句。中英文括号、逗号、冒号和引号都能用。用空格把关键字和相邻的名字分开。用 <code>//</code> 或 <code>#</code> 写注释。</p>
+  <h3>定义变量</h3>
+  <pre>定义 价格: 自然数 = 15
+定义 商品 = "笔记本"
+输出(商品, "共 ", 价格 * 3, " 元")</pre>
+  <p>支持整数、自然数、文本、布尔。未指定类型的数字默认是 64 位有符号整数。自然数从 0 开始。整数除法向零取整。文本可用 <code>+</code> 拼接，数字可用 <code>转文本(数字)</code> 转成文本。</p>
+  <h3>判断与循环</h3>
+  <pre>循环 序号 从 1 到 5
+    如果 序号 % 2 == 0
+        输出(序号, " 是偶数")
+    否则
+        输出(序号, " 是奇数")
+    结束
+结束</pre>
+  <p>循环包含起点和终点。也可以用「当 条件 … 结束」。布尔值写作「真」和「假」，逻辑运算用「且」「或」「非」。</p>
+  <h3>函数与契约</h3>
+  <pre>函数 加一(数字: 整数) -> 整数
+    要求 数字 >= 0
+    保证 结果 > 数字
+    返回 数字 + 1
+结束
+输出(加一(9))</pre>
+  <p>参数只读。「要求」在调用时检查，「保证」在函数返回时检查。可以直接写最外层语句，或者定义无参无返回值的「主程序」作为入口。</p>
+  <h3>运行与保存</h3>
+  <p>按 Ctrl / ⌘ + Enter 运行，Ctrl / ⌘ + S 下载 .yan 文件。单击上方文件名可以改名。编辑内容只保留在当前页面，关闭前请下载保存。</p>
+  <p>「检查」检查语法和类型。「Rattle」导出实验性 .rt 源码，契约会生成运行时断言。本页没有执行原生编译或数学证明。</p>
+ </article>
+</dialog>
+<dialog id="naming">
+ <form id="fileForm">
+  <h2 id="promptTitle"></h2>
+  <label>文件名<input id="filename" required maxlength="64" autocomplete="off"></label>
+  <p id="formError" role="alert"></p>
+  <div class="row"><button type="button" id="cancel">取消</button><button type="submit" class="run">确定</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>// 「言」的词法和语法分析。所有坐标均指向原始 .yan 文件，行列从 1 开始。
+(function (Yan) {
+  'use strict';
+
+  class YanError extends Error {
+    constructor(message, at = {}) {
+      super(message);
+      this.name = 'YanError';
+      this.line = at.line || 1;
+      this.col = at.col || 1;
+    }
+  }
+  const fail = (message, at) => { throw new YanError(message, at); };
+  function formatError(error, source) {
+    const row = source.split(/\r\n?|\n/)[error.line - 1] || '';
+    return '第 ' + error.line + ' 行，第 ' + error.col + ' 列 · ' + error.message +
+      (row ? '\n' + row.trim().slice(0, 140) : '');
+  }
+  const types = new Map([['整数', 'i64'], ['自然数', 'u64'], ['文本', 'str'], ['布尔', 'bool'], ['空', 'void']]);
+  const aliases = new Map(Object.entries({
+    '（': '(', '）': ')', '，': ',', '：': ':', '；': ';', '＝': '=',
+    '＊': '*', '／': '/', '％': '%', '＜': '<', '＞': '>', '！': '!', '＋': '+', '－': '-', '×': '*', '÷': '/', '→': '->', '≥': '>=', '≤': '<=', '≠': '!=',
+    '且': '&&', '或': '||', '非': '!'
+  }));
+  const reserved = new Set(['定义', '函数', '返回', '循环', '从', '到', '如果', '否则', '当', '结束',
+    '要求', '保证', '真', '假', '结果', '输出', '转文本', ...types.keys()]);
+  const precedence = new Map([
+    ['||', 1], ['&&', 2], ['==', 3], ['!=', 3], ['<', 4], ['>', 4], ['<=', 4], ['>=', 4],
+    ['+', 5], ['-', 5], ['*', 6], ['/', 6], ['%', 6]
+  ]);
+
+  function tokenize(source) {
+    if (source.length > 131072) fail('单个源文件不能超过 128 K 个 UTF-16 代码单元。');
+    const chars = Array.from(source.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'));
+    const tokens = [];
+    let i = 0, line = 1, start = 0;
+    const quotes = new Map([['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’']]);
+    const escapes = new Map([['n', '\n'], ['t', '\t'], ['r', '\r'], ['\\', '\\'], ...[...quotes.values()].map(x => [x, x])]);
+    while (i < chars.length) {
+      const pos = { line, col: i - start + 1 };
+      const emit = (tag, value) => tokens.push({ ...pos, tag, value });
+      const c = chars[i++];
+      if (c === '\n') {
+        emit('sep', ';');
+        line++;
+        start = i;
+      } else if (/\s/u.test(c)) {
+        continue;
+      } else if (c === '#' || (c === '/' && chars[i] === '/') || (c === '／' && chars[i] === '／')) {
+        while (i < chars.length && chars[i] !== '\n') i++;
+      } else if (quotes.has(c)) {
+        let value = '';
+        while (i < chars.length && chars[i] !== quotes.get(c) && chars[i] !== '\n') {
+          const ch = chars[i++];
+          if (ch !== '\\') value += ch;
+          else {
+            if (!escapes.has(chars[i])) fail('无法识别文本中的转义符，请检查反斜杠。', pos);
+            value += escapes.get(chars[i++]);
+          }
+        }
+        if (chars[i] !== quotes.get(c)) fail('文本缺少右引号「' + quotes.get(c) + '」。', pos);
+        i++;
+        emit('str', value);
+      } else if (/[0-9０-９]/.test(c)) {
+        const begin = i - 1;
+        while (i < chars.length && /[0-9０-９]/.test(chars[i])) i++;
+        if (i - begin > 20) fail('数字太长，最多 20 位。', pos);
+        emit('int', BigInt(chars.slice(begin, i).join('').normalize('NFKC')));
+      } else if (/[_\p{ID_Start}]/u.test(c)) {
+        const begin = i - 1;
+        while (i < chars.length && /[_\p{ID_Continue}]/u.test(chars[i])) i++;
+        const word = chars.slice(begin, i).join('').normalize('NFC');
+        if (word.length > 128) fail('名称太长，请缩短到 128 字以内。', pos);
+        if (aliases.has(word)) emit('op', aliases.get(word));
+        else emit(reserved.has(word) ? 'kw' : 'id', word);
+      } else {
+        let sym = aliases.get(c) || c;
+        const pair = sym + (aliases.get(chars[i]) || chars[i] || '');
+        if (i < chars.length && ['==', '!=', '<=', '>=', '->', '&&', '||'].includes(pair)) {
+          sym = pair;
+          i++;
+        }
+        if (sym === ';') emit('sep', ';');
+        else if ('(),:=+-*/%<>!'.includes(sym) || precedence.has(sym) || sym === '->') emit('op', sym);
+        else fail('无法识别字符「' + c + '」。', pos);
+      }
+    }
+    tokens.push({ tag: 'eof', value: '', line, col: i - start + 1 });
+    return tokens;
+  }
+
+  function parse(source) {
+    const tokens = tokenize(source);
+    let index = 0, depth = 0;
+    const peek = () => tokens[index];
+    const next = () => tokens[index++];
+    const at = (word) => !['str', 'int', 'eof'].includes(peek().tag) && peek().value === word;
+    const take = (word) => at(word) && next();
+    const expect = (word) => take(word) || fail('这里需要「' + word + '」。', peek());
+    const mark = ({ line, col }, kind, fields) => ({ line, col, kind, ...fields });
+    const skip = () => { while (peek().tag === 'sep') next(); };
+    function endLine() {
+      if (peek().tag !== 'eof' && peek().tag !== 'sep') fail('请换行或用分号分隔语句。', peek());
+      skip();
+    }
+    function ident() {
+      if (peek().tag !== 'id') fail('这里需要名称，不能使用关键字或数字开头。', peek());
+      return next();
+    }
+    function typeName() {
+      if (peek().tag !== 'kw' || !types.has(peek().value)) fail('类型应为整数、自然数、文本、布尔或空。', peek());
+      return types.get(next().value);
+    }
+    function list(read) {
+      const result = [];
+      if (!take(')')) {
+        do { result.push(read()); } while (take(','));
+        expect(')');
+      }
+      return result;
+    }
+    function primary() {
+      const token = peek();
+      if (take('(')) {
+        const inner = expression();
+        expect(')');
+        return inner;
+      }
+      if (take('-') || take('!')) {
+        const value = expression(7);
+        if (token.value === '-' && value.kind === 'int' && value.value >= 0n) {
+          return mark(token, 'int', { value: -value.value });
+        }
+        return mark(token, 'unary', { op: token.value, value });
+      }
+      if (take('真') || take('假')) return mark(token, 'bool', { value: token.value === '真' });
+      if (token.tag === 'str' || token.tag === 'int') return mark(token, token.tag, { value: next().value });
+      if (token.tag === 'id' || at('结果') || at('输出') || at('转文本')) {
+        const name = next().value;
+        if (take('(')) return mark(token, 'call', { name, args: list(() => expression()) });
+        return mark(token, 'var', { name });
+      }
+      fail('这里需要一个值、变量或函数调用。', token);
+    }
+    function expression(min = 1) {
+      if (++depth > 100) fail('表达式或语句嵌套过深。', peek());
+      let left = primary(), chain = 0;
+      while (peek().tag === 'op' && precedence.get(peek().value) >= min) {
+        const op = next();
+        if (++chain > 100) fail('表达式过长，请分成多行计算。', op);
+        left = mark(op, 'binary', { op: op.value, left, right: expression(precedence.get(op.value) + 1) });
+      }
+      depth--;
+      return left;
+    }
+    function block() {
+      if (++depth > 100) fail('语句嵌套过深。', peek());
+      const body = [];
+      while (!at('结束') && !at('否则') && peek().tag !== 'eof') {
+        body.push(statement());
+        endLine();
+      }
+      depth--;
+      return body;
+    }
+    function statement() {
+      const t = peek();
+      if (take('定义')) {
+        const name = ident().value;
+        const type = take(':') ? typeName() : null;
+        expect('=');
+        return mark(t, 'let', { name, type, value: expression() });
+      }
+      if (take('返回')) return mark(t, 'return', { value: ['eof', 'sep'].includes(peek().tag) ? null : expression() });
+      if (take('如果')) {
+        const test = expression();
+        endLine();
+        const yes = block();
+        let no = [];
+        if (take('否则')) {
+          endLine();
+          no = block();
+        }
+        expect('结束');
+        return mark(t, 'if', { test, then: yes, else: no });
+      }
+      if (take('循环')) {
+        const name = ident().value;
+        expect('从');
+        const from = expression();
+        expect('到');
+        const to = expression();
+        endLine();
+        const body = block();
+        expect('结束');
+        return mark(t, 'for', { name, from, to, body });
+      }
+      if (take('当')) {
+        const test = expression();
+        endLine();
+        const body = block();
+        expect('结束');
+        return mark(t, 'while', { test, body });
+      }
+      if (t.tag === 'id' && tokens[index + 1].tag === 'op' && tokens[index + 1].value === '=') {
+        const name = next().value;
+        next();
+        return mark(t, 'set', { name, value: expression() });
+      }
+      if (at('要求') || at('保证')) fail('请把契约写在函数声明之后、函数体之前。', t);
+      if (at('函数')) fail('函数只能定义在最外层。', t);
+      if (at('结束') || at('否则')) fail('这里多了一个「' + t.value + '」。', t);
+      const value = expression();
+      if (value.kind !== 'call') fail('请用「输出(…)」显示值，或用「定义」保存它。', t);
+      return mark(t, 'expr', { value });
+    }
+    function declaration() {
+      const t = expect('函数');
+      const name = ident().value;
+      expect('(');
+      const params = list(() => {
+        const p = ident();
+        expect(':');
+        return mark(p, 'param', { name: p.value, type: typeName() });
+      });
+      const type = take('->') ? typeName() : 'void';
+      endLine();
+      const requires = [], ensures = [];
+      while (at('要求') || at('保证')) {
+        (next().value === '要求' ? requires : ensures).push(expression());
+        endLine();
+      }
+      const body = block();
+      expect('结束');
+      return mark(t, 'fn', { name, params, type, requires, ensures, body });
+    }
+    const program = mark(peek(), 'program', { functions: [], body: [] });
+    skip();
+    while (peek().tag !== 'eof') {
+      if (at('函数')) program.functions.push(declaration());
+      else program.body.push(statement());
+      endLine();
+    }
+    return program;
+  }
+  Object.assign(Yan, { YanError, formatError, parse });
+})(globalThis.Yan = {});
+
+// 名称绑定与类型检查。每个绑定分配一个编号，供解释器和 Rattle 生成器共用。
+(function (Yan) {
+  'use strict';
+  const typeNames = { i64: '整数', u64: '自然数', str: '文本', bool: '布尔', void: '空' };
+  const numeric = type => type === 'i64' || type === 'u64';
+  const fail = (message, node) => { throw new Yan.YanError(message, node); };
+  function inRange(n, type, at) {
+    const unsigned = type === 'u64';
+    if (n < (unsigned ? 0n : -(1n << 63n)) || n > (unsigned ? (1n << 64n) - 1n : (1n << 63n) - 1n)) {
+      fail(typeNames[type] + '超出了 64 位取值范围。', at);
+    }
+    return n;
+  }
+
+  function check(program) {
+    const functions = new Map();
+    let current = null, serial = 0, contract = false;
+    const scopes = [];
+    const invalid = (name, node) => fail('「' + name + '」已在这里定义。', node);
+    const define = (node, writable) => {
+      const scope = scopes.at(-1);
+      if (scope.has(node.name)) invalid(node.name, node);
+      if (node.type === 'void') fail('变量和参数不能是空类型。', node);
+      node.id = ++serial;
+      scope.set(node.name, { type: node.type, writable, id: node.id });
+    };
+    function lookup(name) {
+      for (let i = scopes.length - 1; i >= 0; i--) {
+        if (scopes[i].has(name)) return scopes[i].get(name);
+      }
+    }
+    for (const fn of program.functions) {
+      if (functions.has(fn.name)) invalid(fn.name, fn);
+      fn.id = ++serial;
+      functions.set(fn.name, fn);
+    }
+    const main = functions.get('主程序');
+    if (main && (main.params.length || main.type !== 'void')) fail('主程序应当没有参数，也没有返回值。', main);
+    if (main && program.body.length) fail('已有主程序，请把最外层的语句移到主程序中。', program.body[0]);
+
+    // 只让无类型数字常量适配上下文。例如 0 < 余额 中的 0 可以是自然数。
+    function hint(node) {
+      switch (node.kind) {
+        case 'var': return lookup(node.name)?.type;
+        case 'call': return node.name === '转文本' ? 'str' : functions.get(node.name)?.type;
+        case 'binary': return hint(node.left) || hint(node.right);
+        case 'unary': return node.op === '-' ? 'i64' : 'bool';
+        case 'str': return 'str';
+        case 'bool': return 'bool';
+      }
+    }
+    function value(node, expected) {
+      const actual = infer(node, expected);
+      node.type = actual;
+      if (actual === 'void') fail('这个调用没有返回值，不能用在表达式里。', node);
+      if (expected && actual !== expected) {
+        fail('这里需要' + typeNames[expected] + '，实际得到' + typeNames[actual] + '。', node);
+      }
+      return actual;
+    }
+    function infer(n, expected) {
+      if (n.kind === 'int') {
+        const type = expected === 'u64' ? 'u64' : 'i64';
+        inRange(n.value, type, n);
+        return type;
+      }
+      if (n.kind === 'str' || n.kind === 'bool') return n.kind;
+      if (n.kind === 'var') {
+        const binding = lookup(n.name);
+        if (!binding) {
+          if (n.name === '结果') fail('只有返回值非空的函数才可以在「保证」中引用「结果」。', n);
+          fail('找不到变量「' + n.name + '」，请先定义。', n);
+        }
+        n.id = binding.id;
+        return binding.type;
+      }
+      if (n.kind === 'call') {
+        if (contract) fail('契约中只允许参数、常量、运算和后置条件中的结果。', n);
+        if (n.name === '输出' || n.name === '转文本') {
+          if (n.name === '转文本' && n.args.length !== 1) fail('转文本需要一个参数。', n);
+          n.args.forEach(a => value(a));
+          return n.name === '输出' ? 'void' : 'str';
+        }
+        const fn = functions.get(n.name);
+        if (!fn) fail('找不到函数「' + n.name + '」。', n);
+        n.id = fn.id;
+        if (fn.params.length !== n.args.length) fail('「' + n.name + '」需要 ' + fn.params.length + ' 个参数。', n);
+        fn.params.forEach((p, i) => value(n.args[i], p.type));
+        return fn.type;
+      }
+      if (n.kind === 'unary') return value(n.value, n.op === '!' ? 'bool' : 'i64');
+      if (n.op === '&&' || n.op === '||') {
+        value(n.left, 'bool');
+        value(n.right, 'bool');
+        return 'bool';
+      }
+      const comparison = ['==', '!=', '<', '>', '<=', '>='].includes(n.op);
+      const context = comparison ? null : expected;
+      const maybe = context || hint(n.left) || hint(n.right);
+      const t = value(n.left, numeric(maybe) ? maybe : null);
+      value(n.right, t);
+      if (n.op === '==' || n.op === '!=') return 'bool';
+      if (t === 'str' && n.op === '+') return 'str';
+      if (!numeric(t)) fail('运算「' + n.op + '」需要两个同类型的数字。', n);
+      return comparison ? 'bool' : t;
+    }
+    function body(stmts, scoped = true) {
+      if (scoped) scopes.push(new Map());
+      let returns = false;
+      for (const n of stmts) {
+        if (returns) fail('这条语句在返回之后，无法执行。', n);
+        switch (n.kind) {
+          case 'let':
+            n.type = value(n.value, n.type);
+            define(n, true);
+            break;
+          case 'set': {
+            const binding = lookup(n.name);
+            if (!binding) fail('请先用「定义」声明「' + n.name + '」。', n);
+            if (!binding.writable) fail('参数和循环变量不能重新赋值。', n);
+            n.id = binding.id;
+            n.type = value(n.value, binding.type);
+            break;
+          }
+          case 'expr':
+            n.value.type = infer(n.value);
+            break;
+          case 'return':
+            if (!current) fail('「返回」只能出现在函数中。', n);
+            if (n.value && current.type === 'void') fail('这个函数没有声明返回类型。', n);
+            if (!n.value && current.type !== 'void') fail('此处应返回' + typeNames[current.type] + '。', n);
+            if (n.value) value(n.value, current.type);
+            returns = true;
+            break;
+          case 'if': {
+            value(n.test, 'bool');
+            const a = body(n.then), b = body(n.else);
+            returns = a && b;
+            break;
+          }
+          case 'while':
+            value(n.test, 'bool');
+            body(n.body);
+            break;
+          case 'for': {
+            const t = hint(n.from) || hint(n.to);
+            n.type = value(n.from, numeric(t) ? t : 'i64');
+            value(n.to, n.type);
+            scopes.push(new Map());
+            define(n, false);
+            body(n.body, false);
+            scopes.pop();
+            break;
+          }
+        }
+      }
+      if (scoped) scopes.pop();
+      return returns;
+    }
+    body(program.body);
+    for (const fn of program.functions) {
+      current = fn;
+      scopes.push(new Map());
+      fn.params.forEach(p => define(p, false));
+      contract = true;
+      for (const req of fn.requires) value(req, 'bool');
+      if (fn.type !== 'void') scopes.at(-1).set('结果', { type: fn.type, id: 0, writable: false });
+      for (const ens of fn.ensures) value(ens, 'bool');
+      scopes.at(-1).delete('结果');
+      contract = false;
+      const returns = body(fn.body, false);
+      if (!returns && fn.type !== 'void') fail('函数「' + fn.name + '」中有路径没有返回' + typeNames[fn.type] + '。', fn);
+      scopes.pop();
+    }
+    return program;
+  }
+
+  function compile(source) {
+    try { return check(Yan.parse(source)); }
+    catch (error) {
+      if (error instanceof RangeError) fail('表达式嵌套太深，请拆成几条语句。');
+      throw error;
+    }
+  }
+  Object.assign(Yan, { check, compile, inRange });
+})(globalThis.Yan);
+
+// 解释经类型检查的语法树。每次运行单独创建调用栈、计数器和输出缓冲区。
+(function (Yan) {
+  'use strict';
+  const show = v => typeof v === 'boolean' ? (v ? '真' : '假') : String(v);
+  const fail = (message, at) => { throw new Yan.YanError(message, at); };
+
+  function execute(program, { maxSteps = 200000 } = {}) {
+    const functions = new Map(program.functions.map(fn => [fn.id, fn]));
+    const main = program.functions.find(fn => fn.name === '主程序');
+    const out = [];
+    let steps = 0, depth = 0, printed = 0, work = 0;
+    function tick(node) {
+      if (++steps > maxSteps) fail('已达到 ' + maxSteps + ' 步运行上限，请检查循环和递归。', node);
+    }
+    function textCost(length, node) {
+      work += length;
+      if (length > 262144 || work > 8388608) fail('文本处理量超出本次运行限制。', node);
+    }
+    function binary(n, frame) {
+      const a = evalExpr(n.left, frame);
+      if (n.op === '&&') return a && evalExpr(n.right, frame);
+      if (n.op === '||') return a || evalExpr(n.right, frame);
+      const b = evalExpr(n.right, frame);
+      if (typeof a === 'string') textCost(a.length + b.length, n);
+      switch (n.op) {
+        case '==': return a === b;
+        case '!=': return a !== b;
+        case '<': return a < b;
+        case '>': return a > b;
+        case '<=': return a <= b;
+        case '>=': return a >= b;
+        case '+': return n.type === 'str' ? a + b : Yan.inRange(a + b, n.type, n);
+        case '-': return Yan.inRange(a - b, n.type, n);
+        case '*': return Yan.inRange(a * b, n.type, n);
+        case '/':
+        case '%':
+          if (b === 0n) fail('除数不能为零。', n);
+          return n.op === '/' ? Yan.inRange(a / b, n.type, n) : a % b;
+      }
+    }
+    function evalExpr(n, frame) {
+      tick(n);
+      switch (n.kind) {
+        case 'var': return frame.get(n.id);
+        case 'unary': {
+          const v = evalExpr(n.value, frame);
+          return n.op === '!' ? !v : Yan.inRange(-v, n.type, n);
+        }
+        case 'binary': return binary(n, frame);
+        case 'call': {
+          const args = n.args.map(a => evalExpr(a, frame));
+          if (n.name === '转文本') return show(args[0]);
+          if (n.name === '输出') {
+            const parts = args.map(show);
+            for (const s of parts) printed += s.length;
+            if (++printed > 262144) fail('输出过多，请减少输出内容或循环次数。', n);
+            out.push(parts.join(''));
+            return;
+          }
+          return invoke(functions.get(n.id), args, n);
+        }
+        default: return n.value;
+      }
+    }
+    // 用对象区分无返回值的「返回」和正常执行到块末尾。
+    function block(body, frame) {
+      for (const n of body) {
+        tick(n);
+        switch (n.kind) {
+          case 'let':
+          case 'set': frame.set(n.id, evalExpr(n.value, frame)); break;
+          case 'return': return { value: n.value ? evalExpr(n.value, frame) : undefined };
+          case 'expr': evalExpr(n.value, frame); break;
+          case 'if': {
+            const result = block(evalExpr(n.test, frame) ? n.then : n.else, frame);
+            if (result) return result;
+            break;
+          }
+          case 'for': {
+            const from = evalExpr(n.from, frame), to = evalExpr(n.to, frame);
+            for (let i = from; i <= to; i++) {
+              tick(n);
+              frame.set(n.id, i);
+              const result = block(n.body, frame);
+              if (result) return result;
+            }
+            break;
+          }
+          case 'while':
+            while (evalExpr(n.test, frame)) {
+              tick(n);
+              const result = block(n.body, frame);
+              if (result) return result;
+            }
+            break;
+        }
+      }
+    }
+    function invoke(fn, args, call) {
+      if (++depth > 128) fail('函数调用超过 128 层，请检查递归的结束条件。', call);
+      const frame = new Map(fn.params.map((p, i) => [p.id, args[i]]));
+      const ensure = (rules, word) => {
+        for (const rule of rules) {
+          if (!evalExpr(rule, frame)) {
+            fail('「' + fn.name + '」的' + word + '未满足，调用位于第 ' + call.line + ' 行。', rule);
+          }
+        }
+      };
+      ensure(fn.requires, '要求');
+      const result = block(fn.body, frame)?.value;
+      frame.set(0, result);
+      ensure(fn.ensures, '保证');
+      depth--;
+      return result;
+    }
+    try {
+      if (main) invoke(main, [], main);
+      else block(program.body, new Map());
+    } catch (error) {
+      if (error instanceof RangeError) fail('调用或表达式嵌套太深，请分步执行。');
+      throw error;
+    }
+    return { output: out.join('\n'), lines: out.length, steps };
+  }
+
+  Object.assign(Yan, { execute, run: (source, options) => execute(Yan.compile(source), options) });
+})(globalThis.Yan);
+
+// Rattle's checked-arithmetic Rust dialect. The input is a typed Yan AST.
+// No source fragment from the user is ever used as a format string or identifier.
+(function (Yan) {
+  'use strict';
+
+  const types = new Map([['i64', 'i64'], ['u64', 'u64'], ['bool', 'bool'], ['str', 'String'], ['void', '()']]);
+  const operators = new Set(['+', '-', '*', '/', '%', '<', '<=', '>', '>=', '==', '!=', '&&', '||']);
+  const escapes = new Map([['\n', '\\n'], ['\r', '\\r'], ['\t', '\\t'], ['"', '\\"'], ['\\', '\\\\']]);
+
+  function unsupported(node) {
+    throw new Yan.YanError('无法生成 Rattle 源码，请先完成「言」的类型检查。', node);
+  }
+
+  function type(node) {
+    return types.get(node.type) || unsupported(node);
+  }
+
+  function id(node) {
+    if (!Number.isSafeInteger(node.id) || node.id < 0) unsupported(node);
+    return node.id;
+  }
+
+  function stringLiteral(node) {
+    // Rattle forbids some invisible characters even inside a literal.
+    const safe = node.value.replace(/["\\\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, c => {
+      if (/\p{Cs}/u.test(c)) throw new Yan.YanError('文本中有不完整的 Unicode 字符。', node);
+      return escapes.get(c) || '\\u{' + c.codePointAt(0).toString(16) + '}';
+    });
+    return '"' + safe + '".to_string()';
+  }
+
+  // Human-readable labels live only in comments. Numeric symbol IDs distinguish
+  // scopes, including different variables with the same original spelling.
+  function label(node) {
+    return node.name.replace(/[^\p{L}\p{N}\p{M}_]/gu, '_');
+  }
+
+  function toRattle(program) {
+    const lines = [];
+    let depth = 0;
+    let needsRem = false;
+    const line = text => lines.push('    '.repeat(depth) + text);
+    const block = (header, body) => {
+      line(header + ' {');
+      depth++;
+      body();
+      depth--;
+      line('}');
+    };
+
+    // Strings in Yan have value semantics. Keep each binding alive for later reads.
+    function read(node) {
+      return 'v' + id(node) + (node.type === 'str' ? '.clone()' : '');
+    }
+
+    function display(node) {
+      const code = expr(node);
+      return node.type === 'bool' ? `(if ${code} { "真" } else { "假" })` : code;
+    }
+
+    function expr(node) {
+      switch (node.kind) {
+        case 'int':
+          if (typeof node.value !== 'bigint') unsupported(node);
+          if (node.value === -9223372036854775808n) return 'i64::MIN';
+          return `${node.value}${type(node)}`;
+        case 'str': return stringLiteral(node);
+        case 'bool': return node.value ? 'true' : 'false';
+        case 'var': return read(node);
+        case 'unary': {
+          const value = expr(node.value);
+          if (node.op === '+') return value;
+          if (node.op === '-') return `(0${type(node)} - ${value})`;
+          if (node.op === '!') return `(!${value})`;
+          return unsupported(node);
+        }
+        case 'binary': {
+          if (!operators.has(node.op)) unsupported(node);
+          const a = expr(node.left);
+          const b = expr(node.right);
+          if (node.type === 'str' && node.op === '+') return `format!("{}{}", ${a}, ${b})`;
+          if (node.type === 'i64' && node.op === '%') {
+            needsRem = true;
+            return `yan_rem(${a}, ${b})`;
+          }
+          return `(${a} ${node.op} ${b})`;
+        }
+        case 'call':
+          if (node.name === '输出') {
+            if (!node.args.length) return 'println!()';
+            return `println!("${'{}'.repeat(node.args.length)}", ${node.args.map(display).join(', ')})`;
+          }
+          if (node.name === '转文本') {
+            const arg = node.args[0];
+            return arg.type === 'str' ? expr(arg) : `(${display(arg)}).to_string()`;
+          }
+          return `f${id(node)}(${node.args.map(expr).join(', ')})`;
+        default: return unsupported(node);
+      }
+    }
+
+    function statement(node) {
+      switch (node.kind) {
+        case 'let':
+          line(`let mut v${id(node)}: ${type(node)} = ${expr(node.value)}; // ${label(node)}`);
+          break;
+        case 'set':
+          line(`v${id(node)} = ${expr(node.value)};`);
+          break;
+        case 'expr':
+          line(expr(node.value) + ';');
+          break;
+        case 'return':
+          line(node.value ? `return ${expr(node.value)};` : 'return;');
+          break;
+        case 'if':
+          block('if ' + expr(node.test), () => node.then.forEach(statement));
+          if (node.else.length) block('else', () => node.else.forEach(statement));
+          break;
+        case 'while':
+          block('while ' + expr(node.test), () => node.body.forEach(statement));
+          break;
+        case 'for': {
+          // Both bounds are evaluated exactly once. Stop before incrementing MAX.
+          const counter = 'v' + id(node), end = 'end' + id(node);
+          line(`let mut ${counter}: ${type(node)} = ${expr(node.from)}; // ${label(node)}`);
+          line(`let ${end}: ${type(node)} = ${expr(node.to)};`);
+          block(`while ${counter} <= ${end}`, () => {
+            node.body.forEach(statement);
+            line(`if ${counter} == ${end} { break; }`);
+            line(`${counter} += 1${type(node)};`);
+          });
+          break;
+        }
+        default: unsupported(node);
+      }
+    }
+
+    function contracts(kind, checks) {
+      for (const check of checks) {
+        const at = Number.isSafeInteger(check.line) ? '第 ' + check.line + ' 行' : '';
+        line(`assert!(${expr(check)}, "言 ${at}${kind}未满足");`);
+      }
+    }
+
+    function emitFunction(fn) {
+      const name = 'f' + id(fn);
+      const params = fn.params.map(p => `v${id(p)}: ${type(p)}`).join(', ');
+      const returns = fn.type === 'void' ? '' : ' -> ' + type(fn);
+      const signature = suffix => `fn ${name}${suffix}(${params})${returns}`;
+      const labels = fn.params.map(p => `v${id(p)}=${label(p)}`);
+      line('// ' + [label(fn), ...labels].join(' · '));
+      block(signature(''), () => {
+        contracts('要求', fn.requires);
+        if (!fn.ensures.length) return fn.body.forEach(statement);
+        // A wrapper checks every return path, including early and implicit returns.
+        const invoke = `${name}_body(${fn.params.map(read).join(', ')})`;
+        line(fn.type === 'void' ? invoke + ';' : `let v0: ${type(fn)} = ${invoke};`);
+        contracts('保证', fn.ensures);
+        if (fn.type !== 'void') line('v0');
+      });
+      if (fn.ensures.length) {
+        line('');
+        block(signature('_body'), () => fn.body.forEach(statement));
+      }
+      line('');
+    }
+
+    line('#![dialect(Rust)]');
+    line('// 言 → Rattle  ·  要求和保证仅作运行时断言，未进行形式化证明。');
+    line('');
+    program.functions.forEach(emitFunction);
+    block('fn main()', () => {
+      const main = program.functions.find(fn => fn.name === '主程序');
+      if (main) line(`f${id(main)}();`);
+      else program.body.forEach(statement);
+    });
+    if (needsRem) {
+      // Rust's signed remainder would panic at MIN % -1. Yan returns zero.
+      line('');
+      block('fn yan_rem(a: i64, b: i64) -> i64', () => {
+        line('if b == -1i64 { 0i64 } else { a % b }');
+      });
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  Yan.toRattle = toRattle;
+})(globalThis.Yan);
+
+const examples = [{"name":"你好.yan","text":"// 改一改名字，再点「运行」\n函数 主程序()\n    定义 名字 = \"世界\"\n    输出(\"你好，\", 名字, \"！\")\n    输出()\n\n    // 从 1 开始，依次累加到 5\n    定义 总和 = 0\n    循环 数字 从 1 到 5\n        总和 = 总和 + 数字\n        输出(\"加上 \", 数字, \"，总和是 \", 总和)\n    结束\n结束\n"},{"name":"条件判断.yan","text":"函数 较大值(甲: 整数, 乙: 整数) -> 整数\n    保证 结果 >= 甲 且 结果 >= 乙\n    保证 结果 == 甲 或 结果 == 乙\n\n    如果 甲 > 乙\n        返回 甲\n    否则\n        返回 乙\n    结束\n结束\n\n输出(\"较大值是 \", 较大值(23, 45))\n"},{"name":"斐波那契.yan","text":"// 每一项都是前两项之和\n定义 甲 = 0\n定义 乙 = 1\n循环 序号 从 1 到 12\n    输出(\"第 \", 序号, \" 项    \", 甲)\n    定义 下一项 = 甲 + 乙\n    甲 = 乙\n    乙 = 下一项\n结束\n"},{"name":"递归阶乘.yan","text":"函数 阶乘(数: 自然数) -> 自然数\n    要求 数 \u003c= 20\n    保证 结果 >= 1\n\n    如果 数 == 0\n        返回 1\n    结束\n    返回 数 * 阶乘(数 - 1)\n结束\n\n定义 上限: 自然数 = 8\n循环 数字 从 1 到 上限\n    输出(数字, \"! = \", 阶乘(数字))\n结束\n"},{"name":"倒计时.yan","text":"定义 剩余 = 5\n\n当 剩余 > 0\n    输出(\"倒计时 \" + 转文本(剩余))\n    剩余 = 剩余 - 1\n结束\n\n输出(\"出发！\")\n"},{"name":"契约检查.yan","text":"// 把消耗改成 120，观察第 4 行的要求\n函数 扣除(余额: 自然数, 消耗: 自然数) -> 自然数\n    要求 消耗 > 0\n    要求 余额 >= 消耗\n    保证 结果 + 消耗 == 余额\n    返回 余额 - 消耗\n结束\n\n定义 余额: 自然数 = 100\n定义 消耗: 自然数 = 30\n定义 剩余 = 扣除(余额, 消耗)\n\n输出(\"原有火力值    \", 余额)\n输出(\"本次消耗      \", 消耗)\n输出(\"剩余火力值    \", 剩余)\n"}];
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const editor = $('editor'), paint = $('paint'), nums = $('nums');
+  const files = examples.map(ex => ({ ...ex, original: ex.text, saved: ex.text }));
+  const narrow = matchMedia('(max-width:1050px)');
+  let active, mode = 'run', errorAt, timer, creating = false;
+  const dirty = f => f.saved !== f.text;
+  const tell = msg => {
+    clearTimeout(timer);
+    $('toast').textContent = msg;
+    $('toast').hidden = false;
+    timer = setTimeout(() => { $('toast').hidden = true; }, 2500);
+  };
+  const setNav = () => document.body.classList.toggle('folded', narrow.matches);
+  setNav();
+  narrow.addEventListener('change', setNav);
+  $('menu').onclick = () => document.body.classList.toggle('folded');
+  $('theme').onclick = () => document.documentElement.classList.toggle('dark');
+  $('guide').onclick = () => $('manual').showModal();
+  $('close').onclick = () => $('manual').close();
+  document.querySelector('.workspace').addEventListener('pointerdown', () => {
+    if (narrow.matches) document.body.classList.add('folded');
+  });
+
+  // 高亮只处理显示文本。文件名、用户源代码、诊断、运行输出都按纯文本插入。
+  const token = /(?:\/\/|／／|#)[^\n]*|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|“(?:[^”\\\n]|\\.)*”?|‘(?:[^’\\\n]|\\.)*’?|[_\p{ID_Start}][_\p{ID_Continue}]*|[0-9０-９]+/gu;
+  const keywords = new Set('函数 定义 返回 结束 循环 从 到 如果 否则 当 要求 保证 且 或 非'.split(' '));
+  const types = new Set('整数 自然数 文本 布尔 真 假 空 结果'.split(' '));
+  function highlight(s) {
+    const fragment = document.createDocumentFragment();
+    let prev = 0;
+    if (s.length < 45000) {
+      for (const m of s.matchAll(token)) {
+        const v = m[0], next = m.index + v.length;
+        const cls = /^[#\/／]/.test(v) ? 'cm' : /^["'“‘]/.test(v) ? 'lit'
+          : keywords.has(v) ? 'kw' : types.has(v) || /^[0-9０-９]/.test(v) ? 'num'
+          : /^[ \t]*[（(]/.test(s.slice(next, next + 25)) ? 'fn' : '';
+        if (!cls) continue;
+        fragment.append(s.slice(prev, m.index));
+        const span = document.createElement('span');
+        span.textContent = v;
+        span.className = cls;
+        fragment.append(span);
+        prev = next;
+      }
+    }
+    fragment.append(s.slice(prev) + '\n');
+    paint.replaceChildren(fragment);
+  }
+  function syncScroll() {
+    paint.scrollTop = nums.scrollTop = editor.scrollTop;
+    paint.scrollLeft = editor.scrollLeft;
+  }
+  function cursor() {
+    const before = editor.value.slice(0, editor.selectionStart);
+    const line = before.split('\n').length;
+    const col = Array.from(before.slice(before.lastIndexOf('\n') + 1)).length + 1;
+    $('pos').textContent = '第 ' + line + ' 行，第 ' + col + ' 列';
+    nums.querySelector('.current')?.classList.remove('current');
+    nums.children[line - 1]?.classList.add('current');
+  }
+  function redraw() {
+    highlight(editor.value);
+    const count = editor.value.split('\n').length;
+    if (count > 5000) {
+      nums.replaceChildren();
+    } else {
+      while (nums.childElementCount > count) nums.lastElementChild.remove();
+      while (nums.childElementCount < count) {
+        const n = document.createElement('div');
+        n.textContent = nums.childElementCount + 1;
+        nums.append(n);
+      }
+    }
+    cursor();
+    syncScroll();
+  }
+  editor.onscroll = syncScroll;
+  document.addEventListener('selectionchange', () => { if (document.activeElement === editor) cursor(); });
+  editor.oninput = () => {
+    const before = dirty(active);
+    active.text = editor.value;
+    if (before !== dirty(active)) refreshList();
+    redraw();
+    status('run', '内容已修改，运行后查看结果', '', 'dim');
+  };
+  function refreshList() {
+    $('name').textContent = active.name;
+    $('dirty').textContent = dirty(active) ? '未保存' : '';
+    $('reset').disabled = active.original === active.text;
+    $('files').replaceChildren(...files.map(f => {
+      const b = document.createElement('button');
+      b.setAttribute('aria-current', String(active === f));
+      b.append(document.querySelector('.file-icon').cloneNode(true));
+      const label = document.createElement('span');
+      label.textContent = f.name;
+      b.append(label);
+      if (dirty(f)) b.append(document.createElement('em'));
+      b.title = f.name;
+      b.onclick = () => { if (f !== active) select(f); if (narrow.matches) setNav(); };
+      return b;
+    }));
+  }
+  function select(f) {
+    active = f;
+    refreshList();
+    editor.value = f.text;
+    editor.setSelectionRange(0, 0);
+    editor.scrollTop = editor.scrollLeft = 0;
+    redraw();
+    if (narrow.matches) setNav();
+    if (f.result && f.result.text === f.text) status('run', ...f.result.view);
+    else status('run', '就绪，点击「运行」开始', '', 'dim');
+  }
+  function status(view, msg, content, tone = '', error = null) {
+    mode = view;
+    const rt = view === 'rt';
+    $('rtTab').setAttribute('aria-pressed', String(rt));
+    $('resultTab').setAttribute('aria-pressed', String(!rt));
+    $('export').hidden = !rt || !!error;
+    $('copy').disabled = !content;
+    $('out').className = rt && !error ? 'rt' : '';
+    $('out').textContent = content;
+    $('out').scrollTop = $('out').scrollLeft = 0;
+    $('state').className = tone;
+    $('state').textContent = msg;
+    errorAt = error;
+    $('locate').hidden = !error;
+    nums.querySelector('.bad')?.classList.remove('bad');
+    if (error) nums.children[error.line - 1]?.classList.add('bad');
+    $('reset').disabled = active.original === active.text;
+  }
+  function perform(action) {
+    const source = editor.value, rt = action === 'rt';
+    let result;
+    try {
+      const ast = Yan.compile(source);
+      if (rt) result = ['实验性源码 · 未经原生编译或证明', Yan.toRattle(ast), 'dim'];
+      else if (action === 'check') result = ['检查通过', '语法和类型检查通过。运行后将检查本次调用的契约。'];
+      else {
+        const r = Yan.execute(ast);
+        result = ['运行成功  ·  ' + r.steps + ' 步', r.lines ? r.output : '程序执行完毕，没有输出。'];
+      }
+    } catch (err) {
+      if (!(err instanceof Yan.YanError)) throw err;
+      const msg = rt ? '未能生成源码' : action === 'check' ? '检查未通过' : '运行出错';
+      result = [msg, Yan.formatError(err, source), 'error', err];
+    }
+    if (!rt) active.result = { text: source, view: result };
+    status(rt ? 'rt' : 'run', ...result);
+  }
+  $('run').onclick = () => perform('run');
+  $('check').onclick = () => perform('check');
+  $('rtTab').onclick = () => perform('rt');
+  $('resultTab').onclick = () => {
+    const r = active.result;
+    if (r && r.text === editor.value) status('run', ...r.view);
+    else status('run', '就绪，点击「运行」开始', '', 'dim');
+  };
+  $('locate').onclick = () => {
+    if (!errorAt) return;
+    const lines = editor.value.split('\n'), row = errorAt.line - 1;
+    const start = lines.slice(0, row).reduce((a, s) => a + s.length + 1, 0);
+    editor.focus();
+    editor.setSelectionRange(start, start + (lines[row] || '').length);
+    editor.scrollTop = Math.max(0, row * parseFloat(getComputedStyle(editor).lineHeight) - 60);
+    cursor();
+  };
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('out').textContent);
+      tell('已复制');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($('out'));
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      tell('已选中，请按 Ctrl / ⌘ + C 复制');
+    }
+  };
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.download = name;
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  $('save').onclick = () => {
+    download(active.name, editor.value);
+    active.saved = editor.value;
+    refreshList();
+  };
+  $('export').onclick = () => {
+    if (mode === 'rt' && !errorAt) download(active.name.replace(/\.yan$/i, '.rt'), $('out').textContent);
+  };
+  $('reset').onclick = () => {
+    if (confirm('恢复此文件的初始内容？当前编辑会丢失。')) {
+      active.text = active.original;
+      select(active);
+      perform('run');
+    }
+  };
+  function unique(name) {
+    let copy = name, index = 2;
+    while (files.some(f => f.name === copy)) copy = name.replace(/\.yan$/i, '-' + index++ + '.yan');
+    return copy;
+  }
+  function naming(create) {
+    creating = create;
+    $('promptTitle').textContent = create ? '新建文件' : '重命名文件';
+    $('filename').value = create ? unique('未命名.yan') : active.name;
+    $('formError').textContent = '';
+    $('naming').showModal();
+    $('filename').setSelectionRange(0, $('filename').value.length - 4);
+  }
+  $('new').onclick = () => naming(true);
+  $('name').onclick = () => naming(false);
+  $('cancel').onclick = () => $('naming').close();
+  $('fileForm').onsubmit = e => {
+    e.preventDefault();
+    const base = $('filename').value.trim().replace(/\.yan$/i,'');
+    if (!base || /[\\/:*?"<>|\u0000-\u001f]/.test(base) || /^\.+$/.test(base)) {
+      $('formError').textContent = '请换一个有效的文件名。';
+      return;
+    }
+    const name = base + '.yan';
+    if (files.some(f => (creating || f !== active) && f.name === name)) {
+      $('formError').textContent = '已经有同名文件，请换个名字。';
+      return;
+    }
+    $('naming').close();
+    if (creating) {
+      const f = { name, text: '', original: '', saved: '' };
+      files.unshift(f);
+      select(f);
+    } else {
+      active.name = name;
+      refreshList();
+    }
+    editor.focus();
+  };
+  $('open').onclick = () => $('picker').click();
+  $('picker').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 524288) return tell('文件超过 512 KB，请选择较小的源码。');
+    try {
+      const text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer()).replace(/\r\n?/g, '\n');
+      if (text.length > 131072) return tell('源码过长，请拆分后打开。');
+      const name = unique(file.name.replace(/\.(?:yan|txt)$/i, '') + '.yan');
+      const f = { name, text, original:text, saved:text };
+      files.unshift(f);
+      select(f);
+    } catch { tell('无法打开，请检查文件是否为 UTF-8 文本。'); }
+  };
+  window.addEventListener('beforeunload', e => {
+    if (files.some(dirty)) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.isComposing || document.querySelector('dialog[open]')) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) {
+      e.preventDefault();
+      $(e.key === 'Enter' ? 'run' : 'save').click();
+    } else if (e.target === editor && e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end');
+      editor.dispatchEvent(new Event('input'));
+    }
+  });
+  select(files[0]);
+  perform('run');
+})();
+</script>
+</body>
+</html>

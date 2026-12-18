@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>言 · 中文编程实验室</title>
+<style>/* THEME */</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8m-8 4h5"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l3-9h16l-3 9a1 1 0 0 1-1 1H4Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V4a1 1 0 0 1 1-1h12v1"/></symbol>
+ <symbol id="i-go" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="i-term" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+ <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<header>
+ <button class="icon" id="menu" title="切换文件栏" aria-label="切换文件栏"><svg><use href="#i-menu"/></svg></button>
+ <span class="logo">言</span><strong>Yan</strong><span class="version">v0.1.0</span>
+ <span class="brand">中文编程实验室</span>
+ <span class="grow"></span>
+ <button id="guide"><svg><use href="#i-book"/></svg>语法手册</button>
+ <button class="icon" id="theme" title="切换深浅主题" aria-label="切换深浅主题"><svg><use href="#i-theme"/></svg></button>
+</header>
+<main>
+ <aside>
+  <div class="group"><b>文件</b><span class="grow"></span>
+   <button class="icon" id="new" aria-label="新建文件" title="新建文件"><svg><use href="#i-new"/></svg></button>
+   <button class="icon" id="open" aria-label="打开本地文件" title="打开本地文件"><svg><use href="#i-open"/></svg></button></div>
+  <input type="file" accept=".yan,.txt" id="picker" hidden>
+  <div id="files"></div>
+  <div class="grow"></div>
+  <div class="local"><i></i>本地运行 · 无需联网</div>
+ </aside>
+ <section class="workspace">
+  <div class="bar">
+   <svg class="file-icon"><use href="#i-file"/></svg>
+   <button id="name" title="重命名文件"></button>
+   <button class="icon" id="reset" title="恢复初始内容" aria-label="恢复初始内容"><svg><use href="#i-reset"/></svg></button>
+   <button class="icon" id="save" title="保存 .yan 文件  Ctrl+S" aria-label="保存 .yan 文件"><svg><use href="#i-save"/></svg></button>
+   <span class="grow"></span>
+   <button class="check" id="check"><svg><use href="#i-check"/></svg>检查</button>
+   <button class="run" id="run" title="运行  Ctrl+Enter"><svg><use href="#i-go"/></svg>运行<kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div class="panels">
+   <div class="source">
+    <div id="nums" aria-hidden="true"></div>
+    <div class="inputarea">
+     <pre id="paint" aria-hidden="true"></pre>
+     <textarea id="editor" aria-label="言源代码" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off"></textarea>
+    </div>
+   </div>
+   <div class="output">
+    <div class="tabs">
+     <button id="resultTab" aria-pressed="true"><svg><use href="#i-term"/></svg>运行结果</button>
+     <button id="rtTab" aria-pressed="false">Rattle</button><span class="grow"></span>
+     <button class="icon" id="copy" title="复制内容" aria-label="复制内容"><svg><use href="#i-copy"/></svg></button>
+     <button class="icon" id="export" title="下载 .rt 文件" aria-label="下载 .rt 文件" hidden><svg><use href="#i-save"/></svg></button>
+    </div>
+    <div id="state" role="status"></div>
+    <pre id="out" tabindex="0"></pre>
+    <button id="locate" hidden>定位到出错行</button>
+   </div>
+  </div>
+  <footer><span id="pos"></span><span id="dirty"></span><span class="grow"></span><span>UTF-8</span><span>言 / Yan</span></footer>
+ </section>
+</main>
+<dialog id="manual">
+ <div class="dialogbar"><h2>语法手册</h2><button class="icon" id="close" aria-label="关闭手册"><svg><use href="#i-close"/></svg></button></div>
+ <article>
+  <h3>从一行代码开始</h3>
+  <pre>输出（“你好，世界！”）</pre>
+  <p>使用换行或分号分隔语句。中英文括号、逗号、冒号和引号都能用。用空格把关键字和相邻的名字分开。用 <code>//</code> 或 <code>#</code> 写注释。</p>
+  <h3>定义变量</h3>
+  <pre>定义 价格: 自然数 = 15
+定义 商品 = "笔记本"
+输出(商品, "共 ", 价格 * 3, " 元")</pre>
+  <p>支持整数、自然数、文本、布尔。未指定类型的数字默认是 64 位有符号整数。自然数从 0 开始。整数除法向零取整。文本可用 <code>+</code> 拼接，数字可用 <code>转文本(数字)</code> 转成文本。</p>
+  <h3>判断与循环</h3>
+  <pre>循环 序号 从 1 到 5
+    如果 序号 % 2 == 0
+        输出(序号, " 是偶数")
+    否则
+        输出(序号, " 是奇数")
+    结束
+结束</pre>
+  <p>循环包含起点和终点。也可以用「当 条件 … 结束」。布尔值写作「真」和「假」，逻辑运算用「且」「或」「非」。</p>
+  <h3>函数与契约</h3>
+  <pre>函数 加一(数字: 整数) -> 整数
+    要求 数字 >= 0
+    保证 结果 > 数字
+    返回 数字 + 1
+结束
+输出(加一(9))</pre>
+  <p>参数只读。「要求」在调用时检查，「保证」在函数返回时检查。可以直接写最外层语句，或者定义无参无返回值的「主程序」作为入口。</p>
+  <h3>运行与保存</h3>
+  <p>按 Ctrl / ⌘ + Enter 运行，Ctrl / ⌘ + S 下载 .yan 文件。单击上方文件名可以改名。编辑内容只保留在当前页面，关闭前请下载保存。</p>
+  <p>「检查」检查语法和类型。「Rattle」导出实验性 .rt 源码，契约会生成运行时断言。本页没有执行原生编译或数学证明。</p>
+ </article>
+</dialog>
+<dialog id="naming">
+ <form id="fileForm">
+  <h2 id="promptTitle"></h2>
+  <label>文件名<input id="filename" required maxlength="64" autocomplete="off"></label>
+  <p id="formError" role="alert"></p>
+  <div class="row"><button type="button" id="cancel">取消</button><button type="submit" class="run">确定</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>/* YAN */</script>
+</body>
+</html>
